@@ -18,7 +18,7 @@ GOOD = {
 def test_home_page_for_guests(client):
     r = client.get("/")
     assert r.status_code == 200
-    assert b"Muft account banayein" in r.data
+    assert b"Create free account" in r.data
     assert b"Sitar" in r.data
 
 
@@ -32,14 +32,14 @@ def test_studio_shows_instruments(logged_in):
     r = logged_in.get("/create")
     assert r.status_code == 200
     assert b"Sitar" in r.data
-    assert b"Music banayein" in r.data
+    assert b"Generate music" in r.data
 
 
 def test_generate_requires_login(client):
     with patch("services.music.generate_music") as gen:
         r = client.post("/generate", json=GOOD)
     assert r.status_code == 401
-    assert "login" in r.get_json()["error"]
+    assert "log in" in r.get_json()["error"]
     gen.assert_not_called()
 
 
@@ -81,10 +81,10 @@ def test_no_json_body_rejected(logged_in):
 
 
 def test_music_error_shown_to_user(logged_in, app):
-    with patch("services.music.generate_music", side_effect=MusicError("ElevenLabs API key ghalat hai.")):
+    with patch("services.music.generate_music", side_effect=MusicError("Invalid ElevenLabs API key.")):
         r = logged_in.post("/generate", json=GOOD)
     assert r.status_code == 502
-    assert "ghalat" in r.get_json()["error"]
+    assert "Invalid" in r.get_json()["error"]
     folder = app.config["GENERATED_DIR"]
     assert not os.path.exists(folder) or os.listdir(folder) == []
 

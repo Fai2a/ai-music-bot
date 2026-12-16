@@ -13,7 +13,7 @@ TIMEOUT_SECONDS = 300
 
 
 class MusicError(Exception):
-    """Music na ban sakne ki wajah. Message Roman Urdu mein, user ko dikhane ke liye."""
+    """Music na ban sakne ki wajah. Message English mein, user ko dikhane ke liye."""
 
 
 def _detail_text(response):
@@ -33,7 +33,7 @@ def generate_music(prompt, seconds, api_key=None):
     """Prompt bhej kar MP3 bytes wapas laata hai. Masla ho to MusicError."""
     api_key = api_key if api_key is not None else Config.ELEVENLABS_API_KEY
     if not api_key:
-        raise MusicError("ElevenLabs API key nahi mili. .env file mein ELEVENLABS_API_KEY daalein.")
+        raise MusicError("ElevenLabs API key not found. Add ELEVENLABS_API_KEY to your .env file.")
 
     body = {
         "prompt": prompt,
@@ -52,20 +52,20 @@ def generate_music(prompt, seconds, api_key=None):
             timeout=TIMEOUT_SECONDS,
         )
     except requests.exceptions.Timeout:
-        raise MusicError("ElevenLabs ne bohat der laga di (5 minute). Thori der baad dobara koshish karein.")
+        raise MusicError("ElevenLabs took too long to respond (5 minutes). Please try again later.")
     except requests.exceptions.RequestException:
-        raise MusicError("Internet ya ElevenLabs tak pohanch nahi ho saki. Apna internet check karein.")
+        raise MusicError("Could not reach ElevenLabs. Please check your internet connection.")
 
     status = response.status_code
     if status == 200:
         return response.content
     if status == 401:
-        raise MusicError("ElevenLabs API key ghalat hai. .env file mein key check karein.")
+        raise MusicError("Invalid ElevenLabs API key. Please check the key in your .env file.")
     if status in (402, 403):
-        raise MusicError("ElevenLabs credits khatam hain ya aap ka plan Music API ki ijazat nahi deta.")
+        raise MusicError("Out of ElevenLabs credits, or your plan does not include the Music API.")
     if status == 422:
         detail = _detail_text(response)
-        raise MusicError("Input sahi nahi tha" + (f": {detail}" if detail else "."))
+        raise MusicError("Invalid input" + (f": {detail}" if detail else "."))
     if status == 429:
-        raise MusicError("Abhi bohat zyada requests ho gayi hain. Thori der baad dobara koshish karein.")
-    raise MusicError(f"ElevenLabs mein koi masla aaya (code {status}). Thori der baad dobara koshish karein.")
+        raise MusicError("Too many requests right now. Please try again in a moment.")
+    raise MusicError(f"ElevenLabs returned an error (code {status}). Please try again later.")

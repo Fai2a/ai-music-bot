@@ -1,12 +1,12 @@
 """Instruments, moods aur styles ki list.
 
 Har item mein:
-  - "name": website par dikhne wala naam (Roman Urdu)
+  - "name": website par dikhne wala naam (English)
   - "en":   English naam jo AI ko prompt mein bheja jata hai
 """
 
 INSTRUMENT_GROUPS = {
-    "Mashriqi (Eastern)": {
+    "Eastern": {
         "sitar": {"name": "Sitar", "en": "sitar"},
         "tabla": {"name": "Tabla", "en": "tabla"},
         "harmonium": {"name": "Harmonium", "en": "harmonium"},
@@ -20,7 +20,7 @@ INSTRUMENT_GROUPS = {
         "tanpura": {"name": "Tanpura", "en": "tanpura drone"},
         "dholak": {"name": "Dholak", "en": "dholak"},
     },
-    "Maghribi (Western)": {
+    "Western": {
         "piano": {"name": "Piano", "en": "piano"},
         "acoustic_guitar": {"name": "Acoustic Guitar", "en": "acoustic guitar"},
         "electric_guitar": {"name": "Electric Guitar", "en": "electric guitar"},
@@ -39,7 +39,7 @@ INSTRUMENT_GROUPS = {
         "beats_808": {"name": "808 Beats", "en": "808 beats"},
         "ambient_pads": {"name": "Ambient Pads", "en": "ambient pads"},
         "string_orchestra": {"name": "String Orchestra", "en": "string orchestra"},
-        "choir_pads": {"name": "Choir Pads (bina alfaaz)", "en": "wordless choir pads"},
+        "choir_pads": {"name": "Choir Pads (wordless)", "en": "wordless choir pads"},
         "cinematic_percussion": {"name": "Cinematic Percussion", "en": "cinematic percussion"},
     },
 }
@@ -50,27 +50,27 @@ INSTRUMENTS = {
 }
 
 MOODS = {
-    "calm": {"name": "Sukoon bhara (Calm)", "en": "calm and peaceful"},
-    "happy": {"name": "Khushi wala (Happy)", "en": "happy and uplifting"},
-    "sad": {"name": "Udaas (Sad)", "en": "sad and melancholic"},
+    "calm": {"name": "Calm", "en": "calm and peaceful"},
+    "happy": {"name": "Happy", "en": "happy and uplifting"},
+    "sad": {"name": "Sad", "en": "sad and melancholic"},
     "romantic": {"name": "Romantic", "en": "romantic and tender"},
-    "energetic": {"name": "Josh bhara (Energetic)", "en": "energetic and powerful"},
-    "mysterious": {"name": "Pur-asraar (Mysterious)", "en": "mysterious and dark"},
-    "epic": {"name": "Shandaar (Epic)", "en": "epic and grand"},
-    "spiritual": {"name": "Roohani (Spiritual)", "en": "spiritual and devotional"},
+    "energetic": {"name": "Energetic", "en": "energetic and powerful"},
+    "mysterious": {"name": "Mysterious", "en": "mysterious and dark"},
+    "epic": {"name": "Epic", "en": "epic and grand"},
+    "spiritual": {"name": "Spiritual", "en": "spiritual and devotional"},
 }
 
 STYLES = {
     "classical_raag": {"name": "Classical Raag", "en": "Indian classical raag"},
     "sufi": {"name": "Sufi", "en": "Sufi devotional"},
-    "qawwali": {"name": "Qawwali-style (sirf saaz)", "en": "qawwali-style instrumental with rhythmic handclaps"},
+    "qawwali": {"name": "Qawwali-style (instrumental)", "en": "qawwali-style instrumental with rhythmic handclaps"},
     "lofi": {"name": "Lo-fi", "en": "lo-fi chill"},
     "film_score": {"name": "Film Score", "en": "cinematic film score"},
     "jazz": {"name": "Jazz", "en": "jazz"},
     "rock": {"name": "Rock", "en": "rock"},
     "electronic": {"name": "Electronic", "en": "electronic"},
     "ambient": {"name": "Ambient", "en": "ambient"},
-    "folk": {"name": "Folk (Lok)", "en": "folk"},
+    "folk": {"name": "Folk", "en": "folk"},
     "hiphop": {"name": "Hip-hop Beat", "en": "hip-hop instrumental beat"},
 }
 

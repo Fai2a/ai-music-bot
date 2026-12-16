@@ -1,18 +1,18 @@
 {% extends "base.html" %}
-{% block title %}AI Music Bot · Har saaz, aap ki dhun{% endblock %}
+{% block title %}AI Music Bot · Every instrument, your own tune{% endblock %}
 {% block content %}
 <section class="hero">
   <div class="container hero-grid">
     <div>
-      <span class="pill-badge"><span class="dot"></span> 30 saaz · Mashriqi + Maghribi</span>
-      <h1>Har saaz,<br><span class="grad-text">aap ki apni dhun.</span></h1>
-      <p class="lead">Sitar, tabla, bansuri, piano ya poori orchestra. Bas chunein ya apne alfaaz mein likhein, aur AI chand minton mein aap ke liye instrumental music bana dega.</p>
+      <span class="pill-badge"><span class="dot"></span> 30 instruments · Eastern + Western</span>
+      <h1>Every instrument,<br><span class="grad-text">your own tune.</span></h1>
+      <p class="lead">Sitar, tabla, bansuri, piano or a full orchestra. Just pick your sound or describe it in your own words, and AI will create original instrumental music for you in minutes.</p>
       <div class="hero-actions">
         {% if current_user.is_authenticated %}
-          <a href="{{ url_for('create') }}" class="btn btn-primary btn-lg">🎶 Studio kholein</a>
+          <a href="{{ url_for('create') }}" class="btn btn-primary btn-lg">🎶 Open Studio</a>
         {% else %}
-          <a href="{{ url_for('auth.signup') }}" class="btn btn-primary btn-lg">Muft account banayein</a>
-          <a href="{{ url_for('auth.login') }}" class="btn btn-ghost btn-lg">Login</a>
+          <a href="{{ url_for('auth.signup') }}" class="btn btn-primary btn-lg">Create free account</a>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-ghost btn-lg">Log in</a>
         {% endif %}
       </div>
     </div>
@@ -21,14 +21,14 @@
       <div class="now-playing">
         <div class="cover">🪕</div>
         <div style="flex:1">
-          <div class="np-title">Baarish aur Chai</div>
+          <div class="np-title">Rain and Chai</div>
           <div class="muted small">Sitar · Tabla · Bansuri</div>
           <div class="progress"><i></i></div>
         </div>
       </div>
       <div class="bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
       <div class="np-tags">
-        <span class="tag">Sukoon bhara</span><span class="tag">Classical Raag</span><span class="tag">80 BPM</span><span class="tag">0:45</span>
+        <span class="tag">Calm</span><span class="tag">Classical Raag</span><span class="tag">80 BPM</span><span class="tag">0:45</span>
       </div>
     </div>
   </div>
@@ -45,28 +45,28 @@
 <section class="section">
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow">Kaise kaam karta hai</span>
-      <h2>Teen qadam, ek nayi dhun</h2>
-      <p class="muted">Koi music theory nahi chahiye. Bas batayein kya sunna hai.</p>
+      <span class="eyebrow">How it works</span>
+      <h2>Three steps to a new track</h2>
+      <p class="muted">No music theory needed. Just tell us what you want to hear.</p>
     </div>
     <div class="grid-3">
       <div class="tile">
         <div class="tile-icon">🎛️</div>
-        <div class="step-num" style="margin-top:1rem">QADAM 1</div>
-        <h3 style="margin-top:0.25rem">Saaz chunein</h3>
-        <p>30 instruments mein se 6 tak chunein, phir mood, style aur tempo set karein.</p>
+        <div class="step-num" style="margin-top:1rem">STEP 1</div>
+        <h3 style="margin-top:0.25rem">Pick your instruments</h3>
+        <p>Choose up to 6 of 30 instruments, then set the mood, style and tempo.</p>
       </div>
       <div class="tile">
         <div class="tile-icon">✨</div>
-        <div class="step-num" style="margin-top:1rem">QADAM 2</div>
-        <h3 style="margin-top:0.25rem">AI banata hai</h3>
-        <p>Hamara AI aap ki settings ko behtareen prompt mein badal kar music tayyar karta hai.</p>
+        <div class="step-num" style="margin-top:1rem">STEP 2</div>
+        <h3 style="margin-top:0.25rem">AI composes it</h3>
+        <p>Our AI turns your settings into a detailed prompt and generates your music.</p>
       </div>
       <div class="tile">
         <div class="tile-icon">🎧</div>
-        <div class="step-num" style="margin-top:1rem">QADAM 3</div>
-        <h3 style="margin-top:0.25rem">Sunein aur download karein</h3>
-        <p>Website par hi sunein aur MP3 download kar lein. Video, reels ya podcast ke liye.</p>
+        <div class="step-num" style="margin-top:1rem">STEP 3</div>
+        <h3 style="margin-top:0.25rem">Listen and download</h3>
+        <p>Play it right on the site and download the MP3 for videos, reels or podcasts.</p>
       </div>
     </div>
   </div>
@@ -75,24 +75,24 @@
 <section class="section" style="padding-top:0">
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow">Khoobiyan</span>
-      <h2>Aap ke liye banaya gaya</h2>
+      <span class="eyebrow">Features</span>
+      <h2>Made for creators</h2>
     </div>
     <div class="grid-3">
       <div class="tile">
         <div class="tile-icon">🪘</div>
-        <h3>Desi saaz bhi</h3>
-        <p>Dhol, rubab, sarangi, shehnai, santoor: woh saaz jo aam AI tools mein nahi milte.</p>
+        <h3>South Asian instruments too</h3>
+        <p>Dhol, rubab, sarangi, shehnai, santoor: sounds most AI music tools don't offer.</p>
       </div>
       <div class="tile">
         <div class="tile-icon">🔇</div>
-        <div><h3>100% instrumental</h3></div>
-        <p>Koi awaaz ya bol nahi. Har track sirf saazon ka hota hai.</p>
+        <h3>100% instrumental</h3>
+        <p>No vocals and no lyrics. Every track is made of instruments only.</p>
       </div>
       <div class="tile">
         <div class="tile-icon">💬</div>
-        <h3>Roman Urdu mein</h3>
-        <p>Poori website aap ki zubaan mein. Jald hi apne alfaaz mein likh kar bhi music bana sakenge.</p>
+        <h3>Describe it your way</h3>
+        <p>Coming soon: just write what you want in English, Urdu or Roman Urdu and let AI pick the settings.</p>
       </div>
     </div>
   </div>
@@ -101,12 +101,12 @@
 <section class="section" style="padding-top:0">
   <div class="container">
     <div class="cta-band">
-      <h2>Aaj apni pehli dhun banayein</h2>
-      <p class="muted">Account banana muft hai aur sirf ek minute lagta hai.</p>
+      <h2>Create your first track today</h2>
+      <p class="muted">Signing up is free and takes less than a minute.</p>
       {% if current_user.is_authenticated %}
-        <a href="{{ url_for('create') }}" class="btn btn-primary btn-lg">🎶 Studio kholein</a>
+        <a href="{{ url_for('create') }}" class="btn btn-primary btn-lg">🎶 Open Studio</a>
       {% else %}
-        <a href="{{ url_for('auth.signup') }}" class="btn btn-primary btn-lg">Shuru karein</a>
+        <a href="{{ url_for('auth.signup') }}" class="btn btn-primary btn-lg">Get started</a>
       {% endif %}
     </div>
   </div>

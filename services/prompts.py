@@ -3,56 +3,56 @@ import catalog
 
 
 class ValidationError(ValueError):
-    """Ghalat input. Message Roman Urdu mein hota hai taake user ko dikhaya ja sake."""
+    """Ghalat input. Message English mein hota hai taake user ko dikhaya ja sake."""
 
 
 def _to_int(value, label):
     try:
         return int(value)
     except (TypeError, ValueError):
-        raise ValidationError(f"{label} ek number hona chahiye.")
+        raise ValidationError(f"{label} must be a number.")
 
 
 def validate_settings(data):
     """Form ka data check karta hai. Sahi ho to saaf settings wapas deta hai,
-    warna ValidationError (Roman Urdu message ke saath)."""
+    warna ValidationError (English message ke saath)."""
     if not isinstance(data, dict):
-        raise ValidationError("Data sahi shakal mein nahi aaya.")
+        raise ValidationError("Invalid request data.")
 
     instruments = data.get("instruments") or []
     if not isinstance(instruments, list):
-        raise ValidationError("Instruments ki list sahi nahi hai.")
+        raise ValidationError("Invalid instrument list.")
     unknown = [i for i in instruments if i not in catalog.INSTRUMENTS]
     if unknown:
-        raise ValidationError("Kuch instruments hamari list mein nahi hain: " + ", ".join(map(str, unknown)))
+        raise ValidationError("Unknown instruments: " + ", ".join(map(str, unknown)))
     instruments = list(dict.fromkeys(instruments))  # duplicates hatao, tarteeb wahi rahe
     if len(instruments) < catalog.MIN_INSTRUMENTS:
-        raise ValidationError("Kam se kam 1 instrument chunein.")
+        raise ValidationError("Please choose at least 1 instrument.")
     if len(instruments) > catalog.MAX_INSTRUMENTS:
-        raise ValidationError(f"Zyada se zyada {catalog.MAX_INSTRUMENTS} instruments chun sakte hain.")
+        raise ValidationError(f"You can choose up to {catalog.MAX_INSTRUMENTS} instruments.")
 
     mood = data.get("mood")
     if mood not in catalog.MOODS:
-        raise ValidationError("Mood list mein se chunein.")
+        raise ValidationError("Please choose a mood from the list.")
 
     style = data.get("style")
     if style not in catalog.STYLES:
-        raise ValidationError("Style list mein se chunein.")
+        raise ValidationError("Please choose a style from the list.")
 
     bpm = _to_int(data.get("bpm"), "Tempo (BPM)")
     if not catalog.MIN_BPM <= bpm <= catalog.MAX_BPM:
-        raise ValidationError(f"Tempo {catalog.MIN_BPM} se {catalog.MAX_BPM} BPM ke darmiyan hona chahiye.")
+        raise ValidationError(f"Tempo must be between {catalog.MIN_BPM} and {catalog.MAX_BPM} BPM.")
 
-    seconds = _to_int(data.get("seconds"), "Lambai (seconds)")
+    seconds = _to_int(data.get("seconds"), "Length (seconds)")
     if not catalog.MIN_SECONDS <= seconds <= catalog.MAX_SECONDS:
-        raise ValidationError(f"Lambai {catalog.MIN_SECONDS} se {catalog.MAX_SECONDS} seconds ke darmiyan honi chahiye.")
+        raise ValidationError(f"Length must be between {catalog.MIN_SECONDS} and {catalog.MAX_SECONDS} seconds.")
 
     extra = data.get("extra") or ""
     if not isinstance(extra, str):
-        raise ValidationError("'Aur kuch?' wala text sahi nahi hai.")
+        raise ValidationError("Extra details must be text.")
     extra = " ".join(extra.split())  # faltu spaces aur new lines hatao
     if len(extra) > catalog.MAX_EXTRA_CHARS:
-        raise ValidationError(f"'Aur kuch?' mein zyada se zyada {catalog.MAX_EXTRA_CHARS} haroof likhein.")
+        raise ValidationError(f"Extra details can be at most {catalog.MAX_EXTRA_CHARS} characters.")
 
     return {
         "instruments": instruments,

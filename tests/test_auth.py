@@ -22,13 +22,13 @@ def test_signup_duplicate_email_rejected(app, client):
     make_user(app, email="sara@example.com")
     r = client.post("/signup", data=SIGNUP)
     assert r.status_code == 200
-    assert b"pehle se bana hua" in r.data
+    assert b"already exists" in r.data
 
 
 def test_signup_short_password_and_mismatch(client):
     r = client.post("/signup", data={**SIGNUP, "password": "123", "confirm": "456"})
-    assert b"8 haroof" in r.data
-    assert b"ek jaise nahi" in r.data
+    assert b"at least 8 characters" in r.data
+    assert b"do not match" in r.data
 
 
 def test_login_and_logout(app, client):
@@ -46,7 +46,7 @@ def test_wrong_password(app, client):
     make_user(app)
     r = client.post("/login", data={"email": "ali@example.com", "password": "nope"})
     assert r.status_code == 200
-    assert b"ghalat hai" in r.data
+    assert b"Incorrect email or password" in r.data
     assert client.get("/create").status_code == 302
 
 
@@ -57,7 +57,7 @@ def test_too_many_wrong_passwords_locks(app, client):
     # Ab sahi password bhi 15 minute tak kaam nahi karega
     r = client.post("/login", data={"email": "ali@example.com", "password": "secret123"})
     assert r.status_code == 429
-    assert b"15 minute" in r.data
+    assert b"15 minutes" in r.data
 
 
 def test_next_param_cannot_redirect_to_other_site(app, client):
@@ -74,8 +74,8 @@ def test_next_param_local_path_works(app, client):
 
 def test_google_button_says_not_set_up(client):
     r = client.get("/login")
-    assert b"Google se jaari rakhein" in r.data
-    assert b"jald aa raha hai" in r.data
+    assert b"Continue with Google" in r.data
+    assert b"coming soon" in r.data
     r = client.get("/login/google")
     assert r.status_code == 302
     assert r.headers["Location"].endswith("/login")
@@ -92,7 +92,7 @@ def _google_app(make_app, userinfo):
 def test_google_callback_creates_user(make_app):
     app = _google_app(make_app, {"sub": "g-123", "email": "Zara@gmail.com", "email_verified": True, "name": "Zara"})
     client = app.test_client()
-    assert b"jald aa raha hai" not in client.get("/login").data
+    assert b"coming soon" not in client.get("/login").data
 
     r = client.get("/login/google/callback")
     assert r.headers["Location"].endswith("/create")
@@ -128,4 +128,4 @@ def test_google_user_cannot_login_with_password(make_app):
         db.session.add(User(email="g@gmail.com", name="G", google_id="g-5"))
         db.session.commit()
     r = app.test_client().post("/login", data={"email": "g@gmail.com", "password": "anything"})
-    assert b"Google se bana tha" in r.data
+    assert b"created with Google" in r.data

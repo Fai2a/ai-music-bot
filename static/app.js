@@ -36,7 +36,7 @@
     if (chosen.length === 0) {
       const empty = document.createElement("span");
       empty.className = "muted small";
-      empty.textContent = "Abhi koi saaz nahi chuna";
+      empty.textContent = "No instruments selected yet";
       box.appendChild(empty);
     } else {
       chosen.forEach((cb) => {
@@ -68,7 +68,7 @@
 
     const instruments = Array.from(checkboxes).filter((cb) => cb.checked).map((cb) => cb.value);
     if (instruments.length === 0) {
-      showError("Kam se kam 1 saaz chunein.");
+      showError("Please choose at least 1 instrument.");
       return;
     }
 
@@ -97,7 +97,7 @@
         return;
       }
       if (!response.ok) {
-        showError(json.error || "Kuch ghalat ho gaya. Dobara koshish karein.");
+        showError(json.error || "Something went wrong. Please try again.");
         return;
       }
       $("player").src = json.url;
@@ -106,7 +106,7 @@
       result.hidden = false;
       result.scrollIntoView({ behavior: "smooth", block: "nearest" });
     } catch (e) {
-      showError("Server tak pohanch nahi ho saki. Kya app chal raha hai?");
+      showError("Could not reach the server. Is the app running?");
     } finally {
       btn.disabled = false;
       loading.hidden = true;

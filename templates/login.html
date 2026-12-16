@@ -1,26 +1,26 @@
 {% extends "base.html" %}
 {% from "_auth_macros.html" import field, google_button, art_panel with context %}
-{% block title %}Login · AI Music Bot{% endblock %}
+{% block title %}Log in · AI Music Bot{% endblock %}
 {% block content %}
 <div class="auth-wrap">
   <div class="auth-card">
-    {{ art_panel("Wapas aane ka shukriya", "Login karein aur wahin se shuru karein jahan chhora tha.") }}
+    {{ art_panel("Welcome back", "Log in and pick up right where you left off.") }}
     <div class="auth-form">
-      <h1>Login karein</h1>
-      <p class="sub">Apne account mein dakhil hon</p>
+      <h1>Log in</h1>
+      <p class="sub">Sign in to your account</p>
 
-      {{ google_button("Google se jaari rakhein") }}
-      <div class="divider">ya email se</div>
+      {{ google_button("Continue with Google") }}
+      <div class="divider">or use email</div>
 
       <form method="post" novalidate>
         {{ form.hidden_tag() }}
-        {{ field(form.email, autocomplete="email", placeholder="aap@example.com", autofocus=True) }}
+        {{ field(form.email, autocomplete="email", placeholder="you@example.com", autofocus=True) }}
         {{ field(form.password, autocomplete="current-password", password=True) }}
         <label class="check">{{ form.remember() }} {{ form.remember.label.text }}</label>
-        <button type="submit" class="btn btn-primary btn-block">Login karein</button>
+        <button type="submit" class="btn btn-primary btn-block">Log in</button>
       </form>
 
-      <p class="auth-switch">Naye hain? <a href="{{ url_for('auth.signup') }}">Account banayein</a></p>
+      <p class="auth-switch">New here? <a href="{{ url_for('auth.signup') }}">Create an account</a></p>
     </div>
   </div>
 </div>

@@ -1,28 +1,28 @@
 {% extends "base.html" %}
 {% from "_auth_macros.html" import field, google_button, art_panel with context %}
-{% block title %}Account banayein · AI Music Bot{% endblock %}
+{% block title %}Create account · AI Music Bot{% endblock %}
 {% block content %}
 <div class="auth-wrap">
   <div class="auth-card">
-    {{ art_panel("Apni pehli dhun ek minute door hai", "Muft account banayein aur AI ke saath music banana shuru karein.") }}
+    {{ art_panel("Your first track is a minute away", "Create a free account and start making music with AI.") }}
     <div class="auth-form">
-      <h1>Account banayein</h1>
-      <p class="sub">Muft hai, aur sirf ek minute lagta hai</p>
+      <h1>Create account</h1>
+      <p class="sub">It's free and takes less than a minute</p>
 
-      {{ google_button("Google se signup karein") }}
-      <div class="divider">ya email se</div>
+      {{ google_button("Sign up with Google") }}
+      <div class="divider">or use email</div>
 
       <form method="post" novalidate>
         {{ form.hidden_tag() }}
-        {{ field(form.name, autocomplete="name", placeholder="Aap ka naam", autofocus=True) }}
-        {{ field(form.email, autocomplete="email", placeholder="aap@example.com") }}
+        {{ field(form.name, autocomplete="name", placeholder="Your name", autofocus=True) }}
+        {{ field(form.email, autocomplete="email", placeholder="you@example.com") }}
         {{ field(form.password, autocomplete="new-password", password=True) }}
-        <p class="hint" style="margin:-0.6rem 0 1rem">Kam se kam 8 haroof</p>
+        <p class="hint" style="margin:-0.6rem 0 1rem">At least 8 characters</p>
         {{ field(form.confirm, autocomplete="new-password", password=True) }}
-        <button type="submit" class="btn btn-primary btn-block">Account banayein</button>
+        <button type="submit" class="btn btn-primary btn-block">Create account</button>
       </form>
 
-      <p class="auth-switch">Pehle se account hai? <a href="{{ url_for('auth.login') }}">Login karein</a></p>
+      <p class="auth-switch">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
     </div>
   </div>
 </div>

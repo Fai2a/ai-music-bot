@@ -20,22 +20,22 @@ _failed = {}  # (ip, email) -> [waqt, waqt, ...]
 
 
 class SignupForm(FlaskForm):
-    name = StringField("Naam", validators=[DataRequired("Naam likhein."), Length(max=100)])
-    email = EmailField("Email", validators=[DataRequired("Email likhein."), Email("Email sahi nahi lag raha.")])
+    name = StringField("Name", validators=[DataRequired("Please enter your name."), Length(max=100)])
+    email = EmailField("Email", validators=[DataRequired("Please enter your email."), Email("Please enter a valid email address.")])
     password = PasswordField("Password", validators=[
-        DataRequired("Password likhein."),
-        Length(min=8, max=128, message="Password kam se kam 8 haroof ka ho."),
+        DataRequired("Please enter a password."),
+        Length(min=8, max=128, message="Password must be at least 8 characters."),
     ])
-    confirm = PasswordField("Password dobara", validators=[
-        DataRequired("Password dobara likhein."),
-        EqualTo("password", "Dono passwords ek jaise nahi hain."),
+    confirm = PasswordField("Confirm password", validators=[
+        DataRequired("Please confirm your password."),
+        EqualTo("password", "Passwords do not match."),
     ])
 
 
 class LoginForm(FlaskForm):
-    email = EmailField("Email", validators=[DataRequired("Email likhein."), Email("Email sahi nahi lag raha.")])
-    password = PasswordField("Password", validators=[DataRequired("Password likhein.")])
-    remember = BooleanField("Mujhe yaad rakhein")
+    email = EmailField("Email", validators=[DataRequired("Please enter your email."), Email("Please enter a valid email address.")])
+    password = PasswordField("Password", validators=[DataRequired("Please enter your password.")])
+    remember = BooleanField("Remember me")
 
 
 def init_auth(app):
@@ -99,14 +99,14 @@ def signup():
     if form.validate_on_submit():
         email = form.email.data.strip().lower()
         if User.query.filter_by(email=email).first():
-            form.email.errors.append("Is email se account pehle se bana hua hai. Login karein.")
+            form.email.errors.append("An account with this email already exists. Please log in.")
         else:
             user = User(email=email, name=form.name.data.strip())
             user.set_password(form.password.data)
             db.session.add(user)
             db.session.commit()
             login_user(user)
-            flash(f"Khush aamdeed, {user.name}! Aap ka account ban gaya.", "success")
+            flash(f"Welcome, {user.name}! Your account is ready.", "success")
             return redirect(url_for("create"))
     return render_template("signup.html", form=form)
 
@@ -119,7 +119,7 @@ def login():
     if form.validate_on_submit():
         email = form.email.data.strip().lower()
         if _is_locked(email):
-            flash("Bohat zyada ghalat koshishein ho gayi hain. 15 minute baad dobara try karein.", "error")
+            flash("Too many failed attempts. Please try again in 15 minutes.", "error")
             return render_template("login.html", form=form), 429
         user = User.query.filter_by(email=email).first()
         if user and user.check_password(form.password.data):
@@ -128,23 +128,23 @@ def login():
             return redirect(_safe_next(request.args.get("next")) or url_for("create"))
         _record_failure(email)
         if user and not user.password_hash:
-            flash("Yeh account Google se bana tha. 'Google se jaari rakhein' dabayein.", "error")
+            flash("This account was created with Google. Please use 'Continue with Google'.", "error")
         else:
-            flash("Email ya password ghalat hai.", "error")
+            flash("Incorrect email or password.", "error")
     return render_template("login.html", form=form)
 
 
 @bp.post("/logout")
 def logout():
     logout_user()
-    flash("Aap logout ho gaye. Phir milenge!", "success")
+    flash("You have been logged out. See you soon!", "success")
     return redirect(url_for("home"))
 
 
 @bp.route("/login/google")
 def google_login():
     if not google_enabled():
-        flash("Google login abhi set nahi hua. Filhal email se login karein.", "error")
+        flash("Google sign-in is not set up yet. Please use email for now.", "error")
         return redirect(url_for("auth.login"))
     redirect_uri = url_for("auth.google_callback", _external=True)
     return _google().authorize_redirect(redirect_uri)
@@ -158,12 +158,12 @@ def google_callback():
         token = _google().authorize_access_token()
     except Exception:
         current_app.logger.warning("Google login fail hua")
-        flash("Google login mukammal nahi ho saka. Dobara koshish karein.", "error")
+        flash("Google sign-in could not be completed. Please try again.", "error")
         return redirect(url_for("auth.login"))
 
     info = token.get("userinfo") or {}
     if not info.get("email") or not info.get("email_verified"):
-        flash("Google ne tasdeeq shuda email nahi diya. Email se signup karein.", "error")
+        flash("Google did not provide a verified email. Please sign up with email.", "error")
         return redirect(url_for("auth.login"))
 
     email = info["email"].strip().lower()
@@ -177,5 +177,5 @@ def google_callback():
         db.session.commit()
 
     login_user(user)
-    flash(f"Khush aamdeed, {user.name}!", "success")
+    flash(f"Welcome, {user.name}!", "success")
     return redirect(url_for("create"))

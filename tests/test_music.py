@@ -33,16 +33,16 @@ def test_success_returns_bytes_and_sends_correct_request():
 
 def test_missing_key_makes_no_call():
     with patch("services.music.requests.post") as post:
-        with pytest.raises(MusicError, match="key nahi mili"):
+        with pytest.raises(MusicError, match="key not found"):
             generate_music("x", 15, api_key="")
     post.assert_not_called()
 
 
 @pytest.mark.parametrize("status, expected", [
-    (401, "key ghalat"),
+    (401, "Invalid ElevenLabs API key"),
     (402, "credits"),
     (403, "credits"),
-    (429, "zyada requests"),
+    (429, "Too many requests"),
     (500, "code 500"),
 ])
 def test_error_codes_give_friendly_messages(status, expected):
@@ -60,13 +60,13 @@ def test_422_shows_detail():
 
 def test_network_error():
     with patch("services.music.requests.post", side_effect=requests.exceptions.ConnectionError()):
-        with pytest.raises(MusicError, match="Internet"):
+        with pytest.raises(MusicError, match="internet"):
             generate_music("x", 15, api_key="k")
 
 
 def test_timeout_error():
     with patch("services.music.requests.post", side_effect=requests.exceptions.Timeout()):
-        with pytest.raises(MusicError, match="der"):
+        with pytest.raises(MusicError, match="too long"):
             generate_music("x", 15, api_key="k")
 
 

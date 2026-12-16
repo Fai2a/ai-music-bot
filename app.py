@@ -43,7 +43,7 @@ def create_app(overrides=None):
     # Login system
     login_manager = LoginManager(app)
     login_manager.login_view = "auth.login"
-    login_manager.login_message = "Music banane ke liye pehle login karein."
+    login_manager.login_message = "Please log in to create music."
     login_manager.login_message_category = "info"
 
     @login_manager.user_loader
@@ -53,13 +53,13 @@ def create_app(overrides=None):
     @login_manager.unauthorized_handler
     def unauthorized():
         if _wants_json():
-            return jsonify(error="Pehle login karein."), 401
+            return jsonify(error="Please log in first."), 401
         flash(login_manager.login_message, "info")
         return redirect(url_for("auth.login", next=request.path))
 
     @app.errorhandler(CSRFError)
     def csrf_error(e):
-        msg = "Page purana ho gaya hai. Page refresh karke dobara koshish karein."
+        msg = "This page has expired. Please refresh and try again."
         if _wants_json():
             return jsonify(error=msg), 400
         flash(msg, "error")

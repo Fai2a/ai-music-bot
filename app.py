@@ -3,15 +3,25 @@ import os
 import re
 import uuid
 
-from flask import Flask, abort, jsonify, render_template, request, send_from_directory
+from flask import (Flask, abort, flash, jsonify, redirect, render_template, request,
+                   send_from_directory, url_for)
+from flask_login import LoginManager, current_user, login_required
+from flask_wtf.csrf import CSRFError, CSRFProtect
 
 import catalog
+from auth import bp as auth_bp
+from auth import init_auth
 from config import Config
+from models import User, db
 from services import music
 from services.prompts import ValidationError, build_prompt, validate_settings
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 FILE_NAME_RE = re.compile(r"^[0-9a-f]{32}\.mp3$")
+
+
+def _wants_json():
+    return request.path.startswith("/generate") or request.is_json
 
 
 def create_app(overrides=None):
@@ -21,10 +31,52 @@ def create_app(overrides=None):
     if overrides:
         app.config.update(overrides)
 
+    # Database
+    db.init_app(app)
+    os.makedirs(app.instance_path, exist_ok=True)
+    with app.app_context():
+        db.create_all()
+
+    # CSRF: har form/request ke saath ek khufia token, taake dusri website jaali request na bhej sake
+    CSRFProtect(app)
+
+    # Login system
+    login_manager = LoginManager(app)
+    login_manager.login_view = "auth.login"
+    login_manager.login_message = "Music banane ke liye pehle login karein."
+    login_manager.login_message_category = "info"
+
+    @login_manager.user_loader
+    def load_user(user_id):
+        return db.session.get(User, int(user_id))
+
+    @login_manager.unauthorized_handler
+    def unauthorized():
+        if _wants_json():
+            return jsonify(error="Pehle login karein."), 401
+        flash(login_manager.login_message, "info")
+        return redirect(url_for("auth.login", next=request.path))
+
+    @app.errorhandler(CSRFError)
+    def csrf_error(e):
+        msg = "Page purana ho gaya hai. Page refresh karke dobara koshish karein."
+        if _wants_json():
+            return jsonify(error=msg), 400
+        flash(msg, "error")
+        return redirect(request.referrer or url_for("home"))
+
+    init_auth(app)
+    app.register_blueprint(auth_bp)
+
     @app.route("/")
     def home():
+        return render_template("home.html", groups=catalog.INSTRUMENT_GROUPS)
+
+    @app.route("/create")
+    @login_required
+    def create():
         return render_template(
-            "index.html",
+            "create.html",
             groups=catalog.INSTRUMENT_GROUPS,
             moods=catalog.MOODS,
             styles=catalog.STYLES,
@@ -32,6 +84,7 @@ def create_app(overrides=None):
         )
 
     @app.post("/generate")
+    @login_required
     def generate():
         try:
             settings = validate_settings(request.get_json(silent=True))
@@ -56,6 +109,7 @@ def create_app(overrides=None):
         return jsonify(url=f"/music/{file_name}", prompt=prompt, settings=settings)
 
     @app.route("/music/<file_name>")
+    @login_required
     def serve_music(file_name):
         if not FILE_NAME_RE.match(file_name):
             abort(404)

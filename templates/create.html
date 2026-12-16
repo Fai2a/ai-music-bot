@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Studio · AI Music Bot{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="studio-head">
+    <span class="eyebrow">Studio</span>
+    <h1>Apni dhun banayein</h1>
+    <p class="muted">Saaz, mood aur style chunein. AI aap ke liye instrumental music banayega.</p>
+  </div>
+
+  <form id="music-form" class="studio" novalidate>
+    <div>
+      <section class="panel">
+        <div class="panel-title">
+          <h2><span class="num">1</span> Saaz (Instruments)</h2>
+          <span class="counter"><b id="inst-count">0</b> / {{ c.MAX_INSTRUMENTS }} chune</span>
+        </div>
+        {% for group_name, items in groups.items() %}
+          <h3 class="group-title">{{ group_name }}</h3>
+          <div class="chips">
+            {% for key, info in items.items() %}
+              <label class="chip">
+                <input type="checkbox" name="instruments" value="{{ key }}" data-label="{{ info.name }}">
+                <span>{{ info.name }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </section>
+
+      <section class="panel">
+        <div class="panel-title"><h2><span class="num">2</span> Mood</h2></div>
+        <div class="chips" role="radiogroup" aria-label="Mood">
+          {% for key, info in moods.items() %}
+            <label class="chip">
+              <input type="radio" name="mood" value="{{ key }}" data-label="{{ info.name }}" {% if loop.first %}checked{% endif %}>
+              <span>{{ info.name }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title"><h2><span class="num">3</span> Style</h2></div>
+        <div class="chips" role="radiogroup" aria-label="Style">
+          {% for key, info in styles.items() %}
+            <label class="chip">
+              <input type="radio" name="style" value="{{ key }}" data-label="{{ info.name }}" {% if loop.first %}checked{% endif %}>
+              <span>{{ info.name }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title"><h2><span class="num">4</span> Tempo aur lambai</h2></div>
+        <div class="sliders">
+          <div>
+            <div class="slider-top"><label for="bpm" class="label">Tempo</label><span class="slider-val"><span id="bpm-val">90</span> BPM</span></div>
+            <input type="range" id="bpm" name="bpm" min="{{ c.MIN_BPM }}" max="{{ c.MAX_BPM }}" value="90">
+            <div class="range-ends"><span>Aahista</span><span>Tez</span></div>
+          </div>
+          <div>
+            <div class="slider-top"><label for="seconds" class="label">Lambai</label><span class="slider-val"><span id="sec-val">30</span> sec</span></div>
+            <input type="range" id="seconds" name="seconds" min="{{ c.MIN_SECONDS }}" max="{{ c.MAX_SECONDS }}" step="5" value="30">
+            <div class="range-ends"><span>{{ c.MIN_SECONDS }}s</span><span>{{ c.MAX_SECONDS // 60 }} min</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">
+          <h2><span class="num">5</span> Aur kuch? <span class="muted small">(ikhtiyari)</span></h2>
+          <span class="counter"><span id="extra-count">0</span>/{{ c.MAX_EXTRA_CHARS }}</span>
+        </div>
+        <textarea name="extra" id="extra" maxlength="{{ c.MAX_EXTRA_CHARS }}" rows="3"
+          placeholder="Maslan: slow intro, builds up towards the end"></textarea>
+        <p class="hint" style="margin-top:0.5rem">English behtar kaam karti hai. Kisi artist ya gaane ka naam na likhein, sirf andaaz bayan karein.</p>
+      </section>
+    </div>
+
+    <aside class="side">
+      <div class="panel">
+        <div class="panel-title"><h2>Aap ki dhun</h2></div>
+        <div class="summary-inst" id="sum-inst"><span class="muted small">Abhi koi saaz nahi chuna</span></div>
+        <ul class="summary-list">
+          <li><span class="k">Mood</span><span class="v" id="sum-mood"></span></li>
+          <li><span class="k">Style</span><span class="v" id="sum-style"></span></li>
+          <li><span class="k">Tempo</span><span class="v"><span id="sum-bpm"></span> BPM</span></li>
+          <li><span class="k">Lambai</span><span class="v" id="sum-sec"></span></li>
+        </ul>
+        <p id="form-error" class="form-error" hidden></p>
+        <button type="submit" id="generate-btn" class="btn btn-primary btn-block btn-lg">🎶 Music banayein</button>
+
+        <div id="loading" class="loading" hidden>
+          <div class="bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <p class="small muted">Music ban raha hai... 1 se 3 minute lag sakte hain. Page band na karein.</p>
+        </div>
+      </div>
+
+      <div id="result" class="panel result" hidden>
+        <h3>🎉 Aap ki dhun tayyar hai!</h3>
+        <audio id="player" controls></audio>
+        <a id="download" class="btn btn-ghost btn-block" href="#">⬇️ MP3 download karein</a>
+        <details>
+          <summary>AI ko bheja gaya prompt</summary>
+          <p id="prompt-text" class="prompt"></p>
+        </details>
+      </div>
+    </aside>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>window.MAX_INSTRUMENTS = {{ c.MAX_INSTRUMENTS }};</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

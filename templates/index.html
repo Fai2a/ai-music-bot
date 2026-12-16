@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Apni dhun banayein</h1>
+<p class="muted">Instruments, mood aur style chunein. AI aap ke liye instrumental music banayega.</p>
+
+<form id="music-form" class="card">
+  <section>
+    <h2>1. Instruments <span class="muted small">({{ c.MIN_INSTRUMENTS }} se {{ c.MAX_INSTRUMENTS }} tak) &middot; <span id="inst-count">0</span> chune</span></h2>
+    {% for group_name, items in groups.items() %}
+      <h3 class="group-title">{{ group_name }}</h3>
+      <div class="chips">
+        {% for key, info in items.items() %}
+          <label class="chip">
+            <input type="checkbox" name="instruments" value="{{ key }}">
+            <span>{{ info.name }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </section>
+
+  <section class="row">
+    <label class="field">
+      <span>2. Mood</span>
+      <select name="mood">
+        {% for key, info in moods.items() %}<option value="{{ key }}">{{ info.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="field">
+      <span>3. Style</span>
+      <select name="style">
+        {% for key, info in styles.items() %}<option value="{{ key }}">{{ info.name }}</option>{% endfor %}
+      </select>
+    </label>
+  </section>
+
+  <section class="row">
+    <label class="field">
+      <span>4. Tempo: <b id="bpm-val">90</b> BPM</span>
+      <input type="range" name="bpm" min="{{ c.MIN_BPM }}" max="{{ c.MAX_BPM }}" value="90">
+    </label>
+    <label class="field">
+      <span>5. Lambai: <b id="sec-val">30</b> seconds</span>
+      <input type="range" name="seconds" min="{{ c.MIN_SECONDS }}" max="{{ c.MAX_SECONDS }}" step="5" value="30">
+    </label>
+  </section>
+
+  <section>
+    <label class="field">
+      <span>6. Aur kuch? <span class="muted small">(ikhtiyari, English behtar hai) &middot; <span id="extra-count">0</span>/{{ c.MAX_EXTRA_CHARS }}</span></span>
+      <textarea name="extra" maxlength="{{ c.MAX_EXTRA_CHARS }}" rows="2"
+        placeholder="Maslan: slow intro, builds up towards the end"></textarea>
+    </label>
+    <p class="muted small">Kisi artist ya gaane ka naam na likhein. Sirf andaaz bayan karein.</p>
+  </section>
+
+  <p id="form-error" class="error" hidden></p>
+  <button type="submit" id="generate-btn" class="primary">🎶 Music banayein</button>
+</form>
+
+<div id="loading" class="card loading" hidden>
+  <div class="spinner"></div>
+  <p>Music ban raha hai... is mein 1 se 3 minute lag sakte hain. Page band na karein.</p>
+</div>
+
+<div id="result" class="card" hidden>
+  <h2>Aap ki dhun tayyar hai! 🎉</h2>
+  <audio id="player" controls></audio>
+  <p><a id="download" class="button" href="#">⬇️ MP3 download karein</a></p>
+  <details>
+    <summary>AI ko bheja gaya prompt</summary>
+    <p id="prompt-text" class="prompt"></p>
+  </details>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>window.MAX_INSTRUMENTS = {{ c.MAX_INSTRUMENTS }};</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}
